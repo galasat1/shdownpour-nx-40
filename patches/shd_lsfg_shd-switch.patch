@@ -1,0 +1,27 @@
+diff --git a/shd/CMakeLists.txt b/shd/CMakeLists.txt
+index bb2450c..070cec8 100644
+--- a/shd/CMakeLists.txt
++++ b/shd/CMakeLists.txt
+@@ -14,6 +14,13 @@ endif()
+ # The presenter's FSR 1 path; gates members of rex/ui/presenter.h, so it is set for every target.
+ add_compile_definitions(REX_HAS_FIDELITYFX_SDK=1)
+ add_subdirectory("${REXSDK_DIR}" rexglue-sdk)
++# LSFG (lsfg_switch, chi nhanh Vulkan)
++set(LSFG_SWITCH_DEKO3D OFF CACHE BOOL "" FORCE)
++set(LSFG_SWITCH_GL OFF CACHE BOOL "" FORCE)
++set(LSFG_SWITCH_VK_INCLUDE "${REXSDK_DIR}/thirdparty/vulkan-headers/include" CACHE PATH "" FORCE)
++add_subdirectory("/mnt/c/port/tools/lsfg/lsfg_switch" lsfg_switch)
++target_include_directories(rexui PRIVATE "/mnt/c/port/tools/lsfg/lsfg_switch/include")
++target_compile_definitions(rexui PRIVATE SHD_LSFG=1 LSFG_SWITCH_VULKAN=1 USE_VULKAN=1)
+ # Release: basic FPS integration only (from Prototype 2 NX switch/release_perf.cpp), no SDK profiler polling the
+ # clock and temperature services (it coincided with Horizon OC's hoc:clk crashing, see ХОД_РАБОТЫ.md).
+ option(PROTO_RELEASE "Release build without the SDK profiler" ON)
+@@ -55,7 +62,7 @@ target_include_directories(shd PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}" "${CMAKE_CU
+     "${CMAKE_CURRENT_SOURCE_DIR}/src/native_p2"
+     "${REXSDK_DIR}/src/core" "${REXSDK_DIR}/src/graphics" "${REXSDK_DIR}/src/ui/shaders"
+     "${REXSDK_DIR}/thirdparty/glslang" "${REXSDK_DIR}/thirdparty/xxHash")
+-target_link_libraries(shd PRIVATE shd_recomp rex::runtime)
++target_link_libraries(shd PRIVATE shd_recomp rex::runtime lsfg_switch)
+ rexglue_configure_target(shd GPU_PLUGINS xenos)
+ 
+ # SPIR-V initializers of the native renderer's compute/utility shaders (src/native/masseffect/shaders). The
